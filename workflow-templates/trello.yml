@@ -10,3 +10,4 @@ permissions:
 jobs:
   trello:
     uses: "WonderProxy-Infrastructure/.github/.github/workflows/trello.yml@main"
+    secrets: inherit

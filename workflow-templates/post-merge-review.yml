@@ -11,3 +11,4 @@ permissions:
 jobs:
   post-merge-review:
     uses: "WonderProxy-Infrastructure/.github/.github/workflows/post-merge-review.yml@main"
+    secrets: inherit

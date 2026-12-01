@@ -18,3 +18,4 @@ permissions:
 jobs:
   claude:
     uses: "WonderProxy-Infrastructure/.github/.github/workflows/claude.yml@main"
+    secrets: inherit

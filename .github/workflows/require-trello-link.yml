@@ -1,0 +1,34 @@
+name: Trello link
+
+# SOC 2 change tracking. Every PR must link the Trello card for its change.
+#
+# The org ruleset "SOC 2 - protect default branch" requires this workflow on
+# every repo whose soc2_scope property is in-scope, so repos don't need their
+# own copy. It passes when the PR description contains a Trello card link
+# (https://trello.com/c/...), and it runs again when the description is
+# edited, so adding the link fixes the check without a new push.
+#
+# Dependabot PRs are skipped, matching trello.yml.
+
+on:
+  pull_request:
+    types: [ "opened", "edited", "reopened", "synchronize" ]
+
+permissions: {}
+
+jobs:
+  trello-link:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the PR description for a Trello card link
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$BODY" | grep -qE 'trello\.com/c/[A-Za-z0-9]{8}'; then
+            echo "Found Trello card link: $(printf '%s' "$BODY" | grep -oE 'trello\.com/c/[A-Za-z0-9]{8}' | head -1)"
+          else
+            echo "::error title=Missing Trello card::Add the Trello card link (https://trello.com/c/...) to the PR description after **Trello card**:. Editing the description re-runs this check."
+            exit 1
+          fi

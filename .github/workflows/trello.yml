@@ -11,7 +11,17 @@ jobs:
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: mlebkowski/attach-github-pr-to-trello-card-action@1.2.1
+      - name: determine requirements
+        id: req
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/$REPO/properties/values" \
+            --jq 'map(.property_name+"="+.value)|.[]' >> "$GITHUB_OUTPUT"
+      - name: link to trello
+        uses: mlebkowski/attach-github-pr-to-trello-card-action@1.2.1
         with:
           trello-api-key: ${{ vars.TRELLO_API_KEY }}
           trello-token: ${{ secrets.TRELLO_TOKEN }}
+          required: ${{ steps.req.outputs.soc2_scope == 'in-scope' }}
